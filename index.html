@@ -841,6 +841,11 @@ main{padding:0 0 80px}
 }
 .tagbox #ftsel{display:contents}
 #form #ft{text-overflow:ellipsis}
+#acmail,#acpass,#acnew,#acnew2{display:block;width:100%;box-sizing:border-box;padding:11px 14px;border-radius:12px;background:var(--field);font:400 14px var(--disp);margin-bottom:8px;border:0;color:var(--ink)}
+.aclinks{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0 8px}
+.aclinks button{font:500 12px var(--disp);color:var(--sub);padding:4px 0;text-decoration:underline;text-underline-offset:2px}
+#acpw[hidden]{display:none}#acpwmsg{font-size:12px;color:var(--sub);min-height:1em;line-height:1.5}
+#acpwopen{margin-top:8px}
 </style>
 </head>
 <body data-c="walnut" spellcheck="false">
@@ -851,11 +856,15 @@ main{padding:0 0 80px}
     <div class="gbox"><button id="bkbtn" aria-expanded="false">동기화</button>
       <div id="bk" hidden>
         <div id="acct">
-          <div id="acout"><p class="ach">폰과 PC에서 같은 책장 쓰기</p><p class="acs">이메일로 로그인하면 기록이 서버에 저장돼서 어느 기기에서든 같아져요.</p>
-            <input id="acmail" type="email" placeholder="이메일" autocomplete="email" inputmode="email">
-            <button class="bkb" id="acsend">로그인 링크 받기</button>
+          <div id="acout"><p class="ach" id="acttl">로그인</p><p class="acs" id="acsub">폰과 PC에서 같은 책장을 쓸 수 있어요. 기록은 서버에 저장돼요.</p>
+            <input id="acmail" type="email" placeholder="이메일 (아이디)" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false">
+            <input id="acpass" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password">
+            <button class="bkb main" id="acsend">로그인</button>
+            <div class="aclinks"><button id="acmode" type="button">처음이면 가입하기</button><button id="acforgot" type="button">비밀번호 찾기</button><button id="aclink" type="button">메일 링크로 로그인</button></div>
             <p id="acmsg" role="status"></p></div>
-          <div id="acin" hidden><p class="ach" id="acinfo"></p><p class="acs" id="acst"></p><div class="acrow"><button class="bkb main" id="acsync">지금 동기화</button><button class="bkb" id="aclogout">로그아웃</button></div></div>
+          <div id="acin" hidden><p class="ach" id="acinfo"></p><p class="acs" id="acst"></p><div class="acrow"><button class="bkb main" id="acsync">지금 동기화</button><button class="bkb" id="aclogout">로그아웃</button></div>
+            <button class="bkb" id="acpwopen" type="button">비밀번호 설정·변경</button>
+            <div id="acpw" hidden><p class="acs" id="acpwt">새 비밀번호를 정해 주세요 (6자 이상)</p><input id="acnew" type="password" placeholder="새 비밀번호" autocomplete="new-password"><input id="acnew2" type="password" placeholder="한 번 더 입력" autocomplete="new-password"><button class="bkb main" id="acpwsave" type="button">비밀번호 저장</button><p id="acpwmsg" role="status"></p></div></div>
         </div>
         <p class="bksec">파일로 백업</p><button id="bkout"><b>내보내기</b><small>기록을 파일 하나로 저장해요</small></button><button id="bkin"><b>가져오기</b><small>내보낸 파일을 지금 기록에 합쳐요</small></button><p id="bkinfo"></p><p class="bkhow">폰 ↔ PC로 옮기기<br>① 한쪽에서 내보내기 ② 파일을 카카오톡 '나와의 채팅'이나 구글 드라이브로 보내기 ③ 다른 쪽에서 가져오기</p></div></div>
     <input type="file" id="bkfile" accept=".json,application/json" hidden>
@@ -1584,7 +1593,7 @@ async function sbRest(method,qs,body,prefer){
 }
 function updSync(state){
   $('bkbtn').classList.toggle('on',!!sess);
-  $('acout').hidden=!!sess||!SYNC_ON;$('acin').hidden=!sess;
+  $('acout').hidden=!!sess||!SYNC_ON;$('acin').hidden=!sess;if(!sess){$('acpw').hidden=true;$('acpwopen').hidden=false}
   if(!SYNC_ON){$('acct').hidden=true}
   if(sess){
     $('acinfo').textContent=sess.email||'로그인됨';
@@ -1628,15 +1637,83 @@ async function syncPull(force){
   }catch{syncing=false;updSync('err')}
 }
 const acMsg=t=>{$('acmsg').textContent=t||''};
+let acSignup=false;
+function setAcMode(su){
+  acSignup=su;
+  $('acttl').textContent=su?'가입하기':'로그인';
+  $('acsend').textContent=su?'가입하기':'로그인';
+  $('acmode').textContent=su?'이미 계정이 있어요':'처음이면 가입하기';
+  $('acpass').autocomplete=su?'new-password':'current-password';
+  acMsg('');
+}
+$('acmode').onclick=()=>setAcMode(!acSignup);
+const mailOk=e=>/^\S+@\S+\.\S+$/.test(e);
+const authErr=e=>{
+  const m=(e.message||'').toLowerCase();
+  if(e.status===429)return '잠시 뒤에 다시 시도해 주세요 (요청이 너무 많았어요)';
+  if(/invalid login|invalid_credentials/.test(m)||e.j?.error_code==='invalid_credentials')return '이메일이나 비밀번호가 맞지 않아요';
+  if(/not confirmed/.test(m))return '메일 인증이 아직이에요. 받은 메일의 확인 링크를 눌러 주세요';
+  if(/already registered|already been registered/.test(m))return '이미 가입된 이메일이에요. 로그인해 주세요';
+  if(/password/.test(m)&&/(short|least|characters|weak)/.test(m))return '비밀번호는 6자 이상으로 해 주세요';
+  return '잘 안 됐어요. 잠시 뒤에 다시 시도해 주세요';
+};
+async function afterLogin(j,msg){
+  setSess(j);updSync();$('acpass').value='';acMsg('');say(msg||'로그인했어요. 기록을 맞추는 중이에요');
+  await syncPull(true);
+}
 $('acsend').onclick=async()=>{
-  const email=$('acmail').value.trim();
-  if(!/^\S+@\S+\.\S+$/.test(email)){acMsg('이메일 주소를 확인해 주세요');return}
-  $('acsend').disabled=true;acMsg('링크를 보내는 중…');
-  try{await sbAuth('otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email,create_user:true});acMsg('메일로 로그인 링크를 보냈어요. 메일의 "Sign in"을 누르면 로그인돼요 (스팸함도 확인해 보세요)')}
-  catch(e){acMsg(e.status===429?'잠시 뒤에 다시 시도해 주세요 (메일을 너무 자주 보냈어요)':'링크를 보내지 못했어요. 이메일을 확인해 주세요')}
+  const email=$('acmail').value.trim(),pw=$('acpass').value;
+  if(!mailOk(email)){acMsg('이메일 주소를 확인해 주세요');return}
+  if(pw.length<6){acMsg('비밀번호는 6자 이상으로 해 주세요');return}
+  $('acsend').disabled=true;acMsg(acSignup?'가입하는 중…':'로그인하는 중…');
+  try{
+    if(acSignup){
+      const j=await sbAuth('signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email,password:pw});
+      if(j.access_token){await afterLogin(j,'가입했어요. 기록을 맞추는 중이에요')}
+      else if(j.user&&Array.isArray(j.user.identities)&&!j.user.identities.length||j.identities&&!j.identities.length){acMsg('이미 가입된 이메일이에요. 로그인해 주세요')}
+      else acMsg('확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요 (스팸함도 확인해 보세요)');
+    }else{
+      const j=await sbAuth('token?grant_type=password',{email,password:pw});
+      await afterLogin(j);
+    }
+  }catch(e){acMsg(authErr(e))}
   finally{$('acsend').disabled=false}
 };
-$('acmail').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('acsend').click()};
+$('acforgot').onclick=async()=>{
+  const email=$('acmail').value.trim();
+  if(!mailOk(email)){acMsg('위 칸에 이메일(아이디)을 먼저 적어 주세요');return}
+  acMsg('메일을 보내는 중…');
+  try{await sbAuth('recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email});acMsg('재설정 메일을 보냈어요. 메일의 링크를 누르면 새 비밀번호를 정할 수 있어요 (스팸함도 확인해 보세요)')}
+  catch(e){acMsg(authErr(e))}
+};
+$('aclink').onclick=async()=>{
+  const email=$('acmail').value.trim();
+  if(!mailOk(email)){acMsg('위 칸에 이메일을 먼저 적어 주세요');return}
+  acMsg('링크를 보내는 중…');
+  try{await sbAuth('otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email,create_user:true});acMsg('메일로 로그인 링크를 보냈어요. 메일의 "Sign in"을 누르면 로그인돼요 (스팸함도 확인해 보세요)')}
+  catch(e){acMsg(authErr(e))}
+};
+$('acmail').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('acpass').focus()};
+$('acpass').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('acsend').click()};
+// 비밀번호 설정·변경 (로그인된 상태)
+function openPw(msg){$('acpw').hidden=false;$('acpwopen').hidden=true;$('acpwt').textContent=msg||'새 비밀번호를 정해 주세요 (6자 이상)';$('acpwmsg').textContent='';$('acnew').value='';$('acnew2').value='';setTimeout(()=>$('acnew').focus(),50)}
+$('acpwopen').onclick=()=>openPw();
+$('acnew').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('acnew2').focus()};
+$('acnew2').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('acpwsave').click()};
+$('acpwsave').onclick=async()=>{
+  const a=$('acnew').value,b=$('acnew2').value,m=t=>{$('acpwmsg').textContent=t};
+  if(a.length<6){m('비밀번호는 6자 이상으로 해 주세요');return}
+  if(a!==b){m('두 칸이 서로 달라요');return}
+  const t=await sbToken();if(!t){m('로그인이 풀렸어요. 다시 로그인해 주세요');return}
+  $('acpwsave').disabled=true;m('저장하는 중…');
+  try{
+    const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:sbH(t),body:JSON.stringify({password:a})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw Object.assign(new Error(j.msg||j.message||j.error_description||'error'),{status:r.status,j});
+    $('acpw').hidden=true;$('acpwopen').hidden=false;say('비밀번호를 저장했어요. 이제 이메일과 비밀번호로 로그인할 수 있어요');
+  }catch(e){m(/different from the old/i.test(e.message)?'지금 쓰는 비밀번호와 같아요. 다른 걸로 정해 주세요':authErr(e))}
+  finally{$('acpwsave').disabled=false}
+};
 async function sbHashLogin(){
   const h=location.hash;if(!SYNC_ON||!/access_token=|error_description=/.test(h))return;
   const q=new URLSearchParams(h.replace(/^#/,''));
@@ -1647,7 +1724,9 @@ async function sbHashLogin(){
     const r=await fetch(SB+'/auth/v1/user',{headers:sbH(at)});
     const u=r.ok?await r.json():{};
     setSess({access_token:at,refresh_token:q.get('refresh_token'),expires_in:+q.get('expires_in')||3600,user:u});
-    updSync();say('로그인했어요. 기록을 맞추는 중이에요');
+    updSync();
+    if(q.get('type')==='recovery'){bkMenu(true);openPw('새 비밀번호를 정해 주세요 (6자 이상)');say('새 비밀번호를 정해 주세요')}
+    else say('로그인했어요. 기록을 맞추는 중이에요');
     await syncPull(true);
   }catch{say('로그인하지 못했어요. 다시 시도해 주세요')}
 }
