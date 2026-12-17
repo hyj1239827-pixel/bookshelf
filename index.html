@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="나의 책장">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700;800&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Nanum+Pen+Script&family=Nanum+Gothic:wght@400;700&display=swap">
 <style>
 :root{--wall:#2b221c;--ink:#f3e9da;--sub:#b7a691;--frame:#5a3a24;--frame2:#3f2818;--back:#2f1e13;--grain:.22;--chip:rgba(255,255,255,.08)}
@@ -846,6 +847,66 @@ main{padding:0 0 80px}
 .aclinks button{font:500 12px var(--disp);color:var(--sub);padding:4px 0;text-decoration:underline;text-underline-offset:2px}
 #acpw[hidden]{display:none}#acpwmsg{font-size:12px;color:var(--sub);min-height:1em;line-height:1.5}
 #acpwopen{margin-top:8px}
+
+/* ───── Notion 톤 레이어: 책 표지 벽은 그대로, UI(버튼·입력·팝업·글꼴)만 심플하게 */
+:root{--disp:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Segoe UI',system-ui,sans-serif;--blue:#2383e2;--blue2:#0077d4;--hov:rgba(55,53,47,.08);--sh:0 0 0 1px rgba(15,15,15,.05),0 6px 20px rgba(15,15,15,.1)}
+body[data-c=white]{--wall:#f7f7f5;--ink:#37352f;--sub:#9b9a97;--line:rgba(55,53,47,.12);--chip:rgba(55,53,47,.06);--field:rgba(242,241,238,.6);--card:#fff;--accent:#2383e2}
+body[data-c=black],body[data-c=walnut]{--hov:rgba(255,255,255,.08);--sh:0 0 0 1px rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.4)}
+body,input,button,select,textarea{font-family:var(--disp)}
+h1,.desk h2,.months h2,#mt,#ctitle,.ach,#read .rhead h2,#ask h3,#form #ft,#form #fa,.fct h3{font-family:var(--disp)}
+.ProseMirror{font-family:var(--disp)}
+/* 버튼: 글자만 있는 투명 버튼, 올리면 회색 */
+#cbtn,#bkbtn,#gbtn,#bar #ybtn,.cnav button,#ctoday,#cclose,#read .nav #rclose{background:transparent;border:0;border-radius:6px;color:var(--ink);font:500 14px var(--disp);box-shadow:none}
+#cbtn:hover,#bkbtn:hover,#gbtn:hover,#bar #ybtn:hover,.cnav button:hover,#ctoday:hover,#cclose:hover,#read .nav #rclose:hover,#bkbtn[aria-expanded=true],#gbtn[aria-expanded=true]{background:var(--hov)}
+@media(min-width:761px){#cbtn,#bkbtn,#gbtn,#bar #ybtn{padding:6px 10px}}
+#bar #sort{background:var(--chip);border:0;border-radius:6px;padding:2px;gap:0}
+#bar #sort button{border-radius:4px;padding:5px 11px;font-size:13px;font-weight:500;background:transparent;color:var(--sub)}
+#bar #sort button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(15,15,15,.14)}
+.seg,#gather .seg,.months .seg{background:var(--chip);border:0;border-radius:6px;padding:2px;gap:0}
+.seg button,#gather .seg button,.months .seg button{border-radius:4px;font-weight:500;background:transparent;color:var(--sub)}
+.seg button[aria-pressed=true],#gather .seg button[aria-pressed=true],.months .seg button[aria-pressed=true],#view .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(15,15,15,.14);font-weight:600}
+/* 주 버튼 = 파란색 */
+#bar #add,.btn.main,#bk .bkb.main,#save,#fyes,#ladd,#qgo,#myes,#acsend{background:var(--blue);color:#fff;border:0;border-radius:6px;font-weight:500;box-shadow:none}
+#bar #add:hover,.btn.main:hover,#bk .bkb.main:hover,#save:hover,#fyes:hover,#ladd:hover,#qgo:hover,#myes:hover,#acsend:hover{background:var(--blue2)}
+@media(min-width:761px){#bar #add{padding:6px 12px;font-size:14px}}
+.btn,#bk .bkb,#cancel,#fno{background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--ink);font-weight:500;font-size:14px;box-shadow:none}
+.btn:hover,#bk .bkb:hover,#cancel:hover,#fno:hover{background:var(--hov)}
+.btn.danger,#form .del,#delete{color:#eb5757;background:transparent;border:1px solid var(--line)}
+.btn.danger:hover{background:rgba(235,87,87,.08)}
+#tbtn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 3px rgba(15,15,15,.12);font-weight:500}
+#tbtn:hover{background:var(--hov)}
+/* 팝업·메뉴 */
+.sheet .page,#read .page,#ask .box,#bk,#gather,#years,#cal .cwrap,.paper,.fside{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--sh)}
+.paper,.fside{box-shadow:none}
+#form{background:var(--wall)}
+.fbar{background:var(--card);border-bottom:1px solid var(--line)}
+#ask .box{text-align:left}
+#bk>button:hover,#gather .row button:hover,.months .row button:hover,#years button:hover{background:var(--hov);border-radius:6px}
+#bk input,.sheet input:not([type=checkbox]),.fside input,.fside select,#fa,.api input,#acmail,#acpass,#acnew,#acnew2,.ladd input,.lrow input[type=date],#fline,#qq,#mtext,#mpage,#ldate{background:var(--field);border:1px solid var(--line);border-radius:6px;box-shadow:inset 0 1px 1px rgba(15,15,15,.04);color:var(--ink)}
+#bk input:focus,.sheet input:focus,.fside input:focus,.fside select:focus,.api input:focus,#acmail:focus,#acpass:focus,#acnew:focus,#acnew2:focus,.ladd input:focus,#fline:focus,#qq:focus,#mtext:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 2px rgba(35,131,226,.28)}
+#form #fa{border:0;box-shadow:none;background:transparent}
+/* 칩·태그: 각진 작은 태그 */
+.chips button,#chips>*,.fct .fbt button{border-radius:4px;background:var(--chip);color:var(--ink);font-size:13px;padding:3px 9px;border:0}
+.chips button[aria-pressed=true],#chips>*[aria-pressed=true]{background:rgba(35,131,226,.14);color:var(--blue);border:0}
+#form .tools button{border-radius:4px}
+#form .tools button:hover{background:var(--hov)}
+#form .tools button[aria-pressed=true]{background:rgba(35,131,226,.14);color:var(--blue)}
+a,.fold,.acs a{color:var(--sub)}
+.aclinks button{color:var(--sub)}
+.cd{border-radius:4px}
+.status,.status.seg{background:var(--chip);border-radius:6px;padding:2px;gap:0}
+.status.seg button{border-radius:4px;padding:6px 14px;background:transparent;color:var(--sub)}
+.status.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(15,15,15,.14)}
+.tg{background:var(--chip);color:var(--ink);border-radius:4px;padding:2px 8px;font-size:13px}
+#rtags .tg,.rhead .tg{background:var(--chip)}
+#bar .yearbox,#bar .yearbox button{border-radius:6px}
+#bar .yearbox{background:transparent;border:0}
+.crd{border-radius:4px}
+#read .nav #edit,#read .nav #finish{border-radius:6px}
+#read .nav #edit{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}
+#read .nav #edit:hover{background:var(--hov)}
+#read .nav #finish{background:var(--blue);color:#fff}
+#read .tags span,#read .tags b,#rtags span,.rhead .tags *{border-radius:4px}
 </style>
 </head>
 <body data-c="walnut" spellcheck="false">
