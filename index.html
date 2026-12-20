@@ -1028,6 +1028,11 @@ body.vsd{-webkit-user-select:none;user-select:none}
 .sp::before{top:9%}.sp::after{bottom:9%;left:24%;right:24%}
 .sp canvas{position:absolute;left:0;top:0;inset:auto;width:100%;height:auto;display:block}
 @media(max-width:600px){.sk{gap:1px}.sp{height:var(--h,90%);max-width:16px}.sp::before,.sp::after{height:1px}}
+
+/* ── 패치37: 책등 두께·높이 */
+.sk{align-items:flex-end;justify-content:center;gap:2px}
+.sp{flex:0 1 auto;width:calc(var(--tw,30)*.58px);min-width:7px;max-width:36px}
+@media(max-width:600px){.sp{width:calc(var(--tw,30)*.22px);min-width:5px;max-width:14px}}
 </style>
 </head>
 <body data-c="walnut" spellcheck="false">
@@ -1447,18 +1452,18 @@ function scatter(list,W,o={}){
   const n=list.length;
   let cols=o.cols||Math.max(2,Math.min(o.maxCol||8,Math.floor(W/(o.cell||190))));
   if(!o.cols&&n<cols)cols=Math.max(1,n);
-  const cw=W/cols,w0=Math.min(o.maxW||190,cw*.6),h0=w0*1.45,ch=h0*1.42;
-  // 홀수 줄은 한 칸 적게 놓아서 가운데로 모이게 → 벽돌처럼 엇갈림
-  const stag=cols>=3&&n>cols,rl=r=>stag&&r%2?cols-1:cols,items=[];
-  const pl=[];{let r=0,c=0;for(let i=0;i<n;i++){if(c>=rl(r)){r++;c=0}pl.push([r,c]);c++}}
-  const rows=n?pl[n-1][0]+1:0,cnt=Array(rows).fill(0);pl.forEach(([r])=>cnt[r]++);
+  // 홀수 줄은 칸의 1/3만 밀어서 살짝 엇갈리게
+  const stag=cols>=3&&n>cols,cw=W/(cols+(stag?1/3:0)),sh=stag?cw/3:0;
+  const w0=Math.min(o.maxW||190,cw*.66),h0=w0*1.45,ch=h0*1.32,items=[];
+  const rows=Math.ceil(n/cols);
   list.forEach((b,i)=>{
-    const [row,col]=pl[i];
-    const inRow=cnt[row],off=(W-inRow*cw)/2;
-    const sc=.88+rn(b.id,1)*.24,w=w0*sc,h=h0*sc;
-    const cx=off+col*cw+cw/2+(rn(b.id,2)-.5)*Math.max(0,cw-w)*.9;
-    const cy=row*ch+ch/2+(rn(b.id,3)-.5)*Math.max(0,ch-h)*.9;
-    items.push({x:cx-w/2,y:cy-h/2,w,h,r:+((rn(b.id,4)-.5)*12).toFixed(1)});
+    const row=Math.floor(i/cols),col=i%cols,odd=stag&&row%2;
+    const inRow=row===rows-1?n-row*cols:cols;
+    const off=inRow===cols?(W-cols*cw-sh)/2+(odd?sh:0):(W-inRow*cw)/2;
+    const sc=.94+rn(b.id,1)*.12,w=w0*sc,h=h0*sc;
+    const cx=off+col*cw+cw/2+(rn(b.id,2)-.5)*Math.max(0,cw-w)*.5;
+    const cy=row*ch+ch/2+(rn(b.id,3)-.5)*Math.max(0,ch-h)*.5;
+    items.push({x:cx-w/2,y:cy-h/2,w,h,r:+((rn(b.id,4)-.5)*7).toFixed(1)});
   });
   return {items,h:rows*ch};
 }
@@ -1770,10 +1775,16 @@ function miniCover(b){
   return e;
 }
 // 책등: 예스24 옆면 이미지를 세워서 쓰고, 없으면 책 색으로 칠한 막대
+// 예스24가 책등 사진이 없는 책에 돌려주는 기본 이미지는 여러 책에서 똑같이 나오므로, 같은 그림이 두 책 이상에 보이면 색 막대로 대신함
+const spSeen=new Map(),spBlank=new Set((()=>{try{return JSON.parse(localStorage.getItem('spblank')||'[]')}catch{return[]}})());
+function spSig(c){
+  try{const t=document.createElement('canvas');t.width=8;t.height=16;const x=t.getContext('2d');x.drawImage(c,0,0,8,16);
+    const d=x.getImageData(0,0,8,16).data;let r='';for(let i=0;i<d.length;i+=4)r+=String.fromCharCode(65+(d[i]>>5),65+(d[i+1]>>5),65+(d[i+2]>>5));return r}catch{return ''}
+}
 function spineEl(b){
   const e=document.createElement('span');e.className='sp';e.title=b.t;
   e.style.setProperty('--bg',b.bg||'#456');e.style.setProperty('--fg',b.fg||'#fff');
-  e.style.setProperty('--h',(74+Math.round(rn(b.id,3)*26))+'%');
+  e.style.setProperty('--h',(90+Math.round(rn(b.id,3)*10))+'%');e.style.setProperty('--tw',b.w||30);
   if(b.spine){
     const im=new Image();im.referrerPolicy='no-referrer';im.alt='';im.decoding='async';
     im.onload=()=>{
@@ -1781,6 +1792,13 @@ function spineEl(b){
       try{
         const l=nw>nh,W=l?nh:nw,H=l?nw:nh,c=document.createElement('canvas');c.width=W;c.height=H;
         const x=c.getContext('2d');if(l)x.setTransform(0,1,-1,0,W,0);x.drawImage(im,0,0);
+        const sig=spSig(c);
+        if(sig){
+          if(spBlank.has(sig)){return}
+          const m=spSeen.get(sig)||new Map();m.set(b.id,e);spSeen.set(sig,m);
+          if(m.size>=2){spBlank.add(sig);try{localStorage.setItem('spblank',JSON.stringify([...spBlank].slice(-20)))}catch{}
+            m.forEach(x=>{x.classList.remove('img');x.querySelector('canvas')?.remove()});return}
+        }
         e.classList.add('img');e.append(c);
       }catch{}
     };
@@ -2881,12 +2899,11 @@ function vsFrame(now){
     const y=wt+p.cy-VS.pos;
     if(calm||y<-420||y>H+420){if(e._s!==VS.pos||e._v){e._s=VS.pos;e._v=0}if(e._lag){e.style.translate='';e._lag=0}continue}
     if(e._s===undefined){e._s=prev;e._v=0}
-    if(e._k===undefined){e._k=260+rn(id,7)*300;e._z=.5+rn(id,8)*.22}
-    let s=e._s,v=e._v;const k=e._k,c=2*e._z*Math.sqrt(k);
+    let s=e._s,v=e._v;const k=400-130*Math.min(1,Math.max(0,y/H)),c=2*.66*Math.sqrt(k);
     const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;
     for(let i=0;i<n;i++){v+=(k*(VS.pos-s)-c*v)*h;s+=v*h}
     e._s=s;e._v=v;
-    let d=VS.pos-s;const L=110;d=L*Math.tanh(d/L);   // 너무 멀리 처지지 않게
+    let d=VS.pos-s;const L=70;d=L*Math.tanh(d/L);   // 너무 멀리 처지지 않게
     if(Math.abs(d)<.03&&Math.abs(v)<.5){e._s=VS.pos;e._v=0;if(e._lag){e.style.translate='';e._lag=0}}
     else{e.style.translate=`0 ${d.toFixed(2)}px`;e._lag=1;busy=true}
   }
