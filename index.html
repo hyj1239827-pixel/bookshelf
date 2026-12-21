@@ -1062,6 +1062,36 @@ body.vsd{-webkit-user-select:none;user-select:none}
 /* patch40: 모아보기 탭 글자 한 줄 고정 */
 #gather .seg button{white-space:nowrap;word-break:keep-all}
 @media(max-width:600px){#gather .seg{width:100%}#gather .seg button{flex:1 1 auto;padding:8px 4px;font-size:13px;text-align:center}}
+
+/* patch42: 달력 하루 칸 = 위 줄 기록한 책(최대 3) + 아래 완독 표지, 월 달력은 표지색 점 */
+.dtop{position:absolute;left:40px;right:6px;top:7px;display:flex;gap:3px;align-items:flex-start;z-index:2}
+.dtop .mc{flex:none;width:calc((100% - 6px)/3);height:auto;aspect-ratio:1/1.45;border-radius:2px 3px 3px 2px;box-shadow:0 3px 6px -3px rgba(0,0,0,.5)}
+.dtop .mc b{font-size:6px;padding:4%}
+.dtop .mc:hover,.dtop .mc:focus-visible{transform:none}
+.dmore{align-self:center;font-size:11px;background:var(--ink);color:var(--wall);border-radius:99px;padding:1px 7px;margin-left:2px;white-space:nowrap}
+.cd.hastop .cs{top:42%}
+.cd.hastop .cs .mc{width:auto;height:100%}
+.cd.hastop .cs .mc+.mc{margin-left:-14px}
+.cmore.bot{top:auto;bottom:2px;right:2px}
+#cgrid .ldot{display:none}
+.cd small{display:flex;align-items:center;gap:3px}
+.cdots{display:none}
+.cd.today small{background:none;padding:0}
+.cd.today .dn{background:var(--ink);color:var(--wall);border-radius:99px;padding:0 7px}
+@media(max-width:600px){
+  #cgrid .cs,#cgrid .dtop,#cgrid .sk,#cgrid .cmore,#cgrid .ldot{display:none}
+  .cdots{display:inline-flex;gap:1px;align-items:center}
+  .cdots i{width:5px;height:5px;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+  .cd.today .dn{padding:0 3px}
+  #cgrid .cd small{gap:2px}
+  .dk .dtop{left:10px;right:10px;top:46px;gap:4px;justify-content:center}
+  .dk .dtop .mc{width:calc((100% - 8px)/3)}
+  .dk .dtop .mc b{font-size:7px}
+  .dk.hastop .dkc{top:112px}
+  .dk .cs.n1 .mc{width:88%}
+  .dk.hastop .dkc.cs .mc{height:auto}
+  .dk .cmore.bot{right:6px;bottom:6px}
+}
 </style>
 </head>
 <body data-c="walnut" spellcheck="false">
@@ -1838,6 +1868,25 @@ function spineEl(b){
   }
   return e;
 }
+// 하루 칸: 위 줄에 기록한 책(최대 3권, 넘으면 +N), 아래에 완독한 책 크게
+function dayBlocks(fin,rows){
+  const ids=new Set((fin||[]).map(b=>b.id));
+  const lg=(rows||[]).map(r=>r.b).filter(b=>!ids.has(b.id));
+  let top=null,bot=null;
+  if(lg.length){
+    top=document.createElement('div');top.className='dtop';
+    const over=lg.length>3,shown=over?lg.slice(0,2):lg;
+    top.append(...shown.map(miniCover));
+    if(over){const m=document.createElement('span');m.className='dmore';m.textContent='+'+(lg.length-2);top.append(m)}
+  }
+  if(fin&&fin.length){
+    const sh=fin.slice(0,2);
+    bot=document.createElement('div');bot.className='cs n'+sh.length;
+    bot.append(...sh.map(miniCover));
+    if(fin.length>2){const m=document.createElement('span');m.className='cmore bot';m.textContent='+'+(fin.length-2);bot.append(m)}
+  }
+  return {top,bot};
+}
 function renderCal(){
   const pad=n=>String(n).padStart(2,'0'),key=`${calY}-${pad(calM+1)}`;
   $('ctitle').textContent=`${calY}년 ${calM+1}월`;
@@ -1853,20 +1902,14 @@ function renderCal(){
   for(let i=0;i<first;i++){const c=document.createElement('div');c.className='cd out';cells.push(c)}
   for(let d=1;d<=days;d++){
     const c=document.createElement('div');c.className='cd'+(`${key}-${pad(d)}`===now?' today':'');c.dataset.dd=`${key}-${pad(d)}`;
-    const sm=document.createElement('small');sm.textContent=d;
+    const sm=document.createElement('small'),dn=document.createElement('span');dn.className='dn';dn.textContent=d;sm.append(dn);
+    {const seen=new Set(),cols=[];[...(by[d]||[]),...(sby[d]||[]).map(x=>x.b)].forEach(b=>{if(!seen.has(b.id)&&cols.length<3){seen.add(b.id);cols.push(b.bg||'#456')}});
+     if(cols.length){const ds=document.createElement('span');ds.className='cdots';cols.forEach(col=>{const i=document.createElement('i');i.style.background=col;ds.append(i)});sm.append(ds)}}
     if(lby[d]){if(by[d]){const dot=document.createElement('i');dot.className='ldot';sm.append(dot)}c.classList.add('hasl');c.dataset.k=`${key}-${pad(d)}`;c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',`${calM+1}월 ${d}일 기록 ${lby[d].length}개 보기`)}
     c.append(sm);
-    const l=by[d];
-    if(l){
-      const shown=l.slice(0,4),box=document.createElement('div');box.className='cs n'+shown.length;
-      box.append(...shown.map(miniCover));c.append(box);
-      if(l.length>4){const m=document.createElement('span');m.className='cmore';m.textContent='+'+(l.length-4);c.append(m)}
-    }
-    else if(sby[d]){
-      const rows=sby[d],box=document.createElement('div');box.className='sk';
-      box.append(...rows.slice(0,4).map(({b})=>spineEl(b)));c.append(box);
-      if(rows.length>4){const m=document.createElement('span');m.className='cmore';m.textContent='+'+(rows.length-4);c.append(m)}
-    }
+    const blk=dayBlocks(by[d],sby[d]);
+    if(blk.top){c.classList.add('hastop');c.append(blk.top)}
+    if(blk.bot)c.append(blk.bot);
     cells.push(c);
   }
   $('cgrid').replaceChildren(...cells);
@@ -1906,13 +1949,9 @@ function fillCard(el,n){
   el.replaceChildren(h);
   const l=D.by[k],rows=D.sp[k];
   el.classList.toggle('hasl',!!D.lg[k]);
-  const more=(n)=>{const m=document.createElement('span');m.className='cmore';m.textContent='+'+n;el.append(m)};
-  if(l){
-    const shown=l.slice(0,6),box=document.createElement('div');box.className='dkc cs '+(shown.length>=4?'g':'n'+shown.length);
-    box.append(...shown.map(miniCover));el.append(box);if(l.length>6)more(l.length-6);
-  }else if(rows){
-    const box=document.createElement('div');box.className='dkc sk';box.append(...rows.slice(0,6).map(({b})=>spineEl(b)));el.append(box);if(rows.length>6)more(rows.length-6);
-  }
+  const blk=dayBlocks(l,rows);
+  if(blk.top){el.classList.add('hastop');el.append(blk.top)}
+  if(blk.bot){blk.bot.classList.add('dkc');el.append(blk.bot)}
 }
 function deckRender(){
   const W=DK.W,base=Math.round(DK.pos);
@@ -3051,13 +3090,13 @@ function vsFrame(now){
     const y=wt+p.cy-VS.pos;
     if(calm||y<-420||y>H+420){if(e._s!==VS.pos||e._v){e._s=VS.pos;e._v=0}if(e._lag){e.style.translate='';e.style.rotate='';e._lag=0}continue}
     if(e._s===undefined){e._s=prev;e._v=0}
-    let s=e._s,v=e._v;const k=230-70*Math.min(1,Math.max(0,y/H)),c=2*.55*Math.sqrt(k);
+    let s=e._s,v=e._v;const k=345-105*Math.min(1,Math.max(0,y/H)),c=2*.825*Math.sqrt(k);
     const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;
     for(let i=0;i<n;i++){v+=(k*(VS.pos-s)-c*v)*h;s+=v*h}
     e._s=s;e._v=v;
     let d=VS.pos-s;const L=150;d=L*Math.tanh(d/L);   // 너무 멀리 처지지 않게
     if(Math.abs(d)<.03&&Math.abs(v)<.5){e._s=VS.pos;e._v=0;if(e._lag){e.style.translate='';e.style.rotate='';e._lag=0}}
-    else{e.style.translate=`0 ${d.toFixed(2)}px`;e.style.rotate=`${(d*.032).toFixed(2)}deg`;e._lag=1;busy=true}
+    else{e.style.translate=`0 ${d.toFixed(2)}px`;e._lag=1;busy=true}
   }
   vsSbDraw();
   if(busy)VS.raf=requestAnimationFrame(vsFrame);
