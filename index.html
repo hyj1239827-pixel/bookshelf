@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="나의 책장">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700;800&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Nanum+Pen+Script&family=Nanum+Gothic:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=44">
+<link rel="stylesheet" href="style.css?v=45">
 </head>
 <body data-c="walnut" spellcheck="false">
 <main>
@@ -68,6 +68,7 @@
   <div class="nav" style="justify-content:flex-end;margin-bottom:8px"><button class="btn" id="rclose" aria-label="닫기">✕</button></div>
   <div class="rhead"><div class="cover" id="cv"></div><div><h2 id="it"></h2><p id="ia"></p><p class="rstar" id="ir"></p><p id="id"></p><p class="rstop" id="rstop" hidden></p><div class="rprog" id="rprog" hidden><div class="bar"><i></i></div><span></span></div><div class="tags" id="itags"></div><p class="rline" id="iline" hidden></p></div></div>
   <article class="doc" id="body"></article><button type="button" class="bmore" id="bmore" hidden aria-expanded="false">···</button>
+  <section id="rqs" aria-label="필사" hidden><div class="lhead"><b id="rqcount">필사</b><button type="button" class="fold" id="rqfold" aria-expanded="true">접기 ▴</button></div><div id="rqlist"></div></section>
   <section id="rlogs" aria-label="날짜별 기록">
     <div class="lhead"><b id="lcount">날짜별 기록</b><button type="button" class="fold" id="lfold" aria-expanded="true">접기 ▴</button></div>
     <div id="lbody">
@@ -102,7 +103,10 @@
   <div class="fgrid">
     <div class="fmain"><div class="paper">
       <div class="phead"><input id="ft" placeholder="책 제목" aria-label="책 제목" autocomplete="off"><input id="fa" placeholder="작가" aria-label="작가" autocomplete="off"></div>
+  <div class="nmode" id="nmode" role="group" aria-label="쓰기 방식"><button type="button" data-nm="r" aria-pressed="true">기록</button><button type="button" data-nm="q" aria-pressed="false">필사</button></div>
   <div class="doc" id="editor" aria-label="기록 본문"></div>
+  <div class="qnote" id="qnote" aria-label="필사 노트"></div>
+  <button type="button" id="qpick" hidden>필사 가져오기</button>
   <div class="nav" style="justify-content:space-between;margin-top:24px"><span class="wc" id="wc"></span><button class="btn danger" id="del">이 책 삭제</button></div>
     </div></div>
     <aside class="fside" id="fside" aria-label="책 정보">
@@ -194,9 +198,15 @@
   <div class="chips" id="shopts" role="group" aria-label="카드에 넣을 정보"></div>
   <div class="row"><button type="button" class="btn main" id="shsave">이미지로 저장</button><button type="button" class="btn" id="shshare">공유</button></div>
 </div></div>
+<div class="sheet" id="qpk" role="dialog" aria-modal="true" aria-label="필사 가져오기"><div class="box">
+  <h3>필사 가져오기</h3>
+  <div class="qpt"><input id="qpq" placeholder="문장이나 책 제목 검색" aria-label="필사 검색" autocomplete="off"><div class="qps" id="qpscope" role="group" aria-label="범위"><button type="button" data-s="b" aria-pressed="true">이 책</button><button type="button" data-s="a" aria-pressed="false">전체 책</button></div></div>
+  <div id="qpl"></div>
+  <div class="row"><button type="button" class="btn" id="qpx">닫기</button></div>
+</div></div>
 <div id="msg" role="status"></div>
 
-<script src="editor.js?v=44"></script>
-<script src="app.js?v=44"></script>
+<script src="editor.js?v=45"></script>
+<script src="app.js?v=45"></script>
 </body>
 </html>
