@@ -1092,6 +1092,23 @@ body.vsd{-webkit-user-select:none;user-select:none}
   .dk.hastop .dkc.cs .mc{height:auto}
   .dk .cmore.bot{right:6px;bottom:6px}
 }
+
+/* patch43: 모바일 5일 카드 세로 줄임, 월 달력 키움(완독=표지, 기록=점) */
+@media(max-width:600px){
+  #cdeck{height:290px}
+  .dk{height:250px}
+  .dk .cs.n1 .mc{width:70%}
+  #cal .cgrid .cd{aspect-ratio:1/1.45}
+  #cgrid .cs{display:flex;left:3px;right:3px;top:22px;bottom:4px}
+  #cgrid .cd.hastop .cs{top:22px}
+  #cgrid .cd .cs .mc{width:auto;height:100%}
+  #cgrid .cd .cs .mc+.mc{margin-left:-10px}
+  #cgrid .cd .cs .mc b{font-size:7px}
+  #cgrid .cd .cs.n2 .mc{width:58%;height:auto}
+  #cgrid .cd .cs.n2 .mc+.mc{margin-left:-22%}
+  #cgrid .cmore{display:block}
+  #cgrid .cmore.bot{right:2px;bottom:2px;top:auto;font-size:9px;padding:0 5px}
+}
 </style>
 </head>
 <body data-c="walnut" spellcheck="false">
@@ -1515,17 +1532,17 @@ function scatter(list,W,o={}){
   // 홀수 줄은 칸의 1/3만 밀어서 살짝 엇갈리게
   const mob=innerWidth<=600;
   const stag=!mob&&cols>=3&&n>cols,cw=W/(cols+(stag?1/3:0)),sh=stag?cw/3:0;
-  const w0=Math.min(o.maxW||190,cw*(mob?.7:.66)),h0=w0*1.45,ch=h0*(mob?1.2:1.32),items=[];
+  const w0=Math.min(o.maxW||190,cw*(mob?.7:.66)),h0=w0*1.45,ch=h0*1.32,items=[];
   const rows=Math.ceil(n/cols);
   list.forEach((b,i)=>{
     const row=Math.floor(i/cols),col=i%cols,odd=stag&&row%2;
     const inRow=row===rows-1?n-row*cols:cols;
     const off=inRow===cols?(W-cols*cw-sh)/2+(odd?sh:0):(W-inRow*cw)/2;
-    const sc=mob?.9+rn(b.id,1)*.2:.94+rn(b.id,1)*.12,w=w0*sc,h=h0*sc;
-    const jx=mob?.2:.5,jy=mob?.18:.5;
+    const sc=mob?.95+rn(b.id,1)*.1:.94+rn(b.id,1)*.12,w=w0*sc,h=h0*sc;
+    const jx=.5,jy=.5;
     const mx=Math.max(0,(cw-w)/2-1),cx=off+col*cw+cw/2+(mob?Math.max(-mx,Math.min(mx,(rn(b.id,2)-.5)*2*W*.03)):(rn(b.id,2)-.5)*Math.max(0,cw-w)*jx);
     const cy=row*ch+ch/2+(rn(b.id,3)-.5)*Math.max(0,ch-h)*jy;
-    items.push({x:cx-w/2,y:cy-h/2,w,h,r:+((rn(b.id,4)-.5)*(mob?4:7)).toFixed(1)});
+    items.push({x:cx-w/2,y:cy-h/2,w,h,r:+((rn(b.id,4)-.5)*7).toFixed(1)});
   });
   return {items,h:rows*ch};
 }
@@ -1539,7 +1556,7 @@ function coverEl(b){
   if(isStop(b)){const m=document.createElement('i');m.className='crd';m.textContent='중단';{const pc=pct(b);if(pc){const u=document.createElement('u');u.textContent=` · ${pc}%`;m.append(u)}}inn.append(m);const ls=lastStop(b);if(ls?.r)e.title=ls.r}
   fl.append(inn);e.append(fl);
   e.dataset.id=b.id;if(b.reading)e.classList.add('rd');if(isStop(b))e.classList.add('pz');
-  {const mb=innerWidth<=600,P=mb?1.8:4.5,Q=mb?.5:1.2,R=(a)=>((Math.random()*2-1)*a).toFixed(2);
+  {const P=4.5,Q=1.2,R=(a)=>((Math.random()*2-1)*a).toFixed(2);
    fl.style.setProperty('--ax',R(P)+'px');fl.style.setProperty('--ay',R(P)+'px');fl.style.setProperty('--ar',R(Q)+'deg');
    fl.style.setProperty('--bx',R(P)+'px');fl.style.setProperty('--by',R(P)+'px');fl.style.setProperty('--br',R(Q)+'deg');
    fl.style.setProperty('--dd',(7+Math.random()*7).toFixed(2)+'s');fl.style.setProperty('--dl',(-Math.random()*12).toFixed(2)+'s')}
@@ -1903,7 +1920,7 @@ function renderCal(){
   for(let d=1;d<=days;d++){
     const c=document.createElement('div');c.className='cd'+(`${key}-${pad(d)}`===now?' today':'');c.dataset.dd=`${key}-${pad(d)}`;
     const sm=document.createElement('small'),dn=document.createElement('span');dn.className='dn';dn.textContent=d;sm.append(dn);
-    {const seen=new Set(),cols=[];[...(by[d]||[]),...(sby[d]||[]).map(x=>x.b)].forEach(b=>{if(!seen.has(b.id)&&cols.length<3){seen.add(b.id);cols.push(b.bg||'#456')}});
+    {const seen=new Set(),cols=[];(by[d]||[]).forEach(b=>seen.add(b.id));(sby[d]||[]).map(x=>x.b).forEach(b=>{if(!seen.has(b.id)&&cols.length<3){seen.add(b.id);cols.push(b.bg||'#456')}});
      if(cols.length){const ds=document.createElement('span');ds.className='cdots';cols.forEach(col=>{const i=document.createElement('i');i.style.background=col;ds.append(i)});sm.append(ds)}}
     if(lby[d]){if(by[d]){const dot=document.createElement('i');dot.className='ldot';sm.append(dot)}c.classList.add('hasl');c.dataset.k=`${key}-${pad(d)}`;c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',`${calM+1}월 ${d}일 기록 ${lby[d].length}개 보기`)}
     c.append(sm);
