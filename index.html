@@ -1058,6 +1058,10 @@ body.vsd{-webkit-user-select:none;user-select:none}
   #cal .cgrid .cd{aspect-ratio:1/1}
   .cd.sel{outline:2px solid var(--ink);outline-offset:-2px}
 }
+
+/* patch40: 모아보기 탭 글자 한 줄 고정 */
+#gather .seg button{white-space:nowrap;word-break:keep-all}
+@media(max-width:600px){#gather .seg{width:100%}#gather .seg button{flex:1 1 auto;padding:8px 4px;font-size:13px;text-align:center}}
 </style>
 </head>
 <body data-c="walnut" spellcheck="false">
@@ -1487,9 +1491,9 @@ function scatter(list,W,o={}){
     const row=Math.floor(i/cols),col=i%cols,odd=stag&&row%2;
     const inRow=row===rows-1?n-row*cols:cols;
     const off=inRow===cols?(W-cols*cw-sh)/2+(odd?sh:0):(W-inRow*cw)/2;
-    const sc=mob?.97+rn(b.id,1)*.06:.94+rn(b.id,1)*.12,w=w0*sc,h=h0*sc;
+    const sc=mob?.9+rn(b.id,1)*.2:.94+rn(b.id,1)*.12,w=w0*sc,h=h0*sc;
     const jx=mob?.2:.5,jy=mob?.18:.5;
-    const cx=off+col*cw+cw/2+(rn(b.id,2)-.5)*Math.max(0,cw-w)*jx;
+    const mx=Math.max(0,(cw-w)/2-1),cx=off+col*cw+cw/2+(mob?Math.max(-mx,Math.min(mx,(rn(b.id,2)-.5)*2*W*.03)):(rn(b.id,2)-.5)*Math.max(0,cw-w)*jx);
     const cy=row*ch+ch/2+(rn(b.id,3)-.5)*Math.max(0,ch-h)*jy;
     items.push({x:cx-w/2,y:cy-h/2,w,h,r:+((rn(b.id,4)-.5)*(mob?4:7)).toFixed(1)});
   });
@@ -2909,7 +2913,7 @@ function renderWl(){
 const closeWl=()=>$('wl').classList.remove('on');
 function openWl(){gatherMenu(false);renderWl();$('wl').classList.add('on');$('wlx').focus()}
 $('wbtn').onclick=openWl;$('wlx').onclick=closeWl;$('wl').onclick=e=>{if(e.target===$('wl'))closeWl()};
-$('wladd').onclick=()=>openQuick('w');
+$('wladd').onclick=()=>{closeWl();openQuick('w')};
 
 // ───── 완독 마무리: 별점 · 한줄평 · 태그
 let frate=0,ftags=[];
