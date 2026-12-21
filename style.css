@@ -1118,7 +1118,11 @@ body.vsd{-webkit-user-select:none;user-select:none}
 
 /* patch45: 필사 모드 */
 .paper{position:relative}
-.nmode{display:inline-flex;gap:2px;background:var(--chip);border-radius:12px;padding:3px;margin-bottom:16px}
+.nbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.nmode{display:inline-flex;gap:2px;background:var(--chip);border-radius:12px;padding:3px}
+.qsort{font:600 12px var(--disp);color:var(--sub);background:var(--chip);border:0;border-radius:10px;padding:8px 14px;white-space:nowrap}
+.qsort:hover{color:var(--ink)}
+#form:not(.qmode) .qsort{display:none}
 .nmode button{font:600 13px var(--disp);color:var(--sub);background:transparent;border:0;border-radius:9px;padding:6px 16px}
 .nmode button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 #form.qmode .tools,#form.qmode #editor,#form.qmode #wc{display:none}
@@ -1170,3 +1174,5 @@ body.vsd{-webkit-user-select:none;user-select:none}
 .sheet .nq input.qp:focus{border:0!important;box-shadow:none}
 .sheet #qpk input{width:auto}
 @media(max-width:600px){.sheet .nq input.qp{width:46px}}
+
+.sheet .nq input.qp{align-self:end}
