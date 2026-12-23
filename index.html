@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="나의 책장">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700;800&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Nanum+Pen+Script&family=Nanum+Gothic:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=46">
+<link rel="stylesheet" href="style.css?v=47">
 </head>
 <body data-c="walnut" spellcheck="false">
 <main>
@@ -69,13 +69,9 @@
   <div class="rhead"><div class="cover" id="cv"></div><div><h2 id="it"></h2><p id="ia"></p><p class="rstar" id="ir"></p><p id="id"></p><p class="rstop" id="rstop" hidden></p><div class="rprog" id="rprog" hidden><div class="bar"><i></i></div><span></span></div><div class="tags" id="itags"></div><p class="rline" id="iline" hidden></p></div></div>
   <article class="doc" id="body"></article><button type="button" class="bmore" id="bmore" hidden aria-expanded="false">···</button>
   <section id="rqs" aria-label="필사" hidden><div class="lhead"><b id="rqcount">필사</b><button type="button" class="fold" id="rqfold" aria-expanded="true">접기 ▴</button></div><div id="rqlist"></div></section>
-  <section id="rlogs" aria-label="날짜별 기록">
-    <div class="lhead"><b id="lcount">날짜별 기록</b><button type="button" class="fold" id="lfold" aria-expanded="true">접기 ▴</button></div>
-    <div id="lbody">
-      <div id="llist"></div>
-      <button type="button" class="fold" id="lmore" hidden></button>
-      <div class="ladd"><input id="lin" maxlength="500" placeholder="이 책에 한 줄 남기기" aria-label="날짜별 기록 추가" autocomplete="off"><div class="lrow"><input type="date" id="ldate" aria-label="날짜"><input type="number" id="lpage" inputmode="numeric" min="0" max="9999" placeholder="쪽" aria-label="읽은 쪽수"><button type="button" class="btn main" id="ladd">추가</button></div></div>
-    </div>
+  <section id="rlogs" aria-label="독서발자국">
+    <div class="lhead"><b id="lcount">독서발자국👣</b><button type="button" class="btn" id="lfoot">발자국 추가</button></div>
+    <div id="lbody"><div id="llist"></div><button type="button" class="fold" id="lmore" hidden></button></div>
   </section>
   <div class="rbar" id="rbar"><button class="btn main" id="startrd" hidden>읽기 시작</button><button class="btn main" id="finish">완독</button><button class="btn" id="resume" hidden>다시 읽기</button><button class="btn" id="stopbtn">중단</button><button class="btn" id="sharebtn" hidden>완독 공유</button><button class="btn" id="edit">수정하기</button></div>
 </div></div>
@@ -173,11 +169,11 @@
   <div class="row"><button type="button" class="btn" id="fno">건너뛰고 완독</button><button type="button" class="btn main" id="fyes">완독</button></div>
 </div></div>
 <div class="sheet" id="memo" role="dialog" aria-modal="true" aria-label="오늘 기록"><div class="box">
-  <div class="mtop"><h3>오늘 기록</h3><input type="date" id="mdate" aria-label="날짜"></div>
+  <div class="mtop"><h3 id="mtitle">오늘 기록</h3><input type="date" id="mdate" aria-label="날짜"></div>
   <p id="mempty" hidden>읽는 중인 책이 없어요. 책 추가에서 "읽는 중"으로 올리면 여기서 바로 쓸 수 있어요.</p>
   <div id="mform"><div class="mbooks" id="mbooks" role="group" aria-label="읽는 중인 책"></div>
   <textarea id="mtext" rows="5" maxlength="1000" placeholder="오늘 이 책에 대해 짧게 남겨요" aria-label="오늘 기록"></textarea>
-  <label class="mpg"><span>읽은 쪽</span><input type="number" id="mpage" inputmode="numeric" min="0" max="9999" aria-label="읽은 쪽수"><em id="mpgs"></em></label></div>
+  <div class="mpg"><span class="mpu" id="mpu" role="group" aria-label="입력 단위"><button type="button" data-u="p" aria-pressed="true">쪽</button><button type="button" data-u="c" aria-pressed="false">%</button></span><input type="number" id="mpage" inputmode="numeric" min="0" max="9999" aria-label="읽은 정도"><em id="mpgs"></em></div></div>
   <div class="row"><button type="button" class="btn" id="mno">취소</button><button type="button" class="btn main" id="myes">저장</button></div>
 </div></div>
 <div class="sheet" id="dlog" role="dialog" aria-modal="true" aria-label="그날의 기록"><div class="box">
@@ -206,7 +202,7 @@
 </div></div>
 <div id="msg" role="status"></div>
 
-<script src="editor.js?v=46"></script>
-<script src="app.js?v=46"></script>
+<script src="editor.js?v=47"></script>
+<script src="app.js?v=47"></script>
 </body>
 </html>
